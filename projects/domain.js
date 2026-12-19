@@ -21,6 +21,25 @@ export function apply(source, a) {
     throw Error("Enter a short description.");
   const s = structuredClone(source);
   switch (a.type) {
+    case "reopen":
+    case "assign": {
+      const issue = s.issues.find((x) => x.id === a.id);
+      if (!issue) throw Error("Refresh the incident queue.");
+      if (a.type === "reopen") {
+        if (issue.stage !== 2) throw Error("Refresh the incident queue.");
+        issue.stage = 1;
+        issue.history.push("Reopened");
+      } else {
+        if (
+          !["Support", "Engineering", "Operations"].includes(a.team) ||
+          issue.stage === 2
+        )
+          throw Error("Invalid team.");
+        issue.team = a.team;
+        issue.history.push("Assigned · " + a.team);
+      }
+      break;
+    }
     case "alert":
     case "advance":
       triage(s, a);

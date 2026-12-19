@@ -4,11 +4,13 @@
 
 Open a P1 incident, record a finding and close it with a resolution note. The incident retains both notes.
 
-[Open live demo ↗](https://fernando-bravox.github.io/fernando-bravox/campus.html#Relay) · [All seven projects](https://fernando-bravox.github.io/fernando-bravox/)
+[Open live demo ↗](https://fernando-bravox.github.io/fernando-bravox/relay.html) · [All seven projects](https://fernando-bravox.github.io/fernando-bravox/)
 
 ![Relay application](preview.jpg)
 
 ## Try it
+
+Assign a team, record findings, resolve incidents and reopen a case if the issue returns. The interface starts in English. Choose ES for Spanish or EN to switch back. The browser remembers your selection.
 
 Download [index.html](https://github.com/fernando-bravox/relay-incident-response/raw/refs/heads/main/index.html) and open it locally in a desktop browser. The standalone demo saves changes in browser storage and uses fictional data. The API edition runs separately.
 

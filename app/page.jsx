@@ -1,4 +1,5 @@
 "use client";
+import { LanguageProvider, Languages, useLocale } from "./locale.jsx";
 import React, { useState, useEffect } from "react";
 import { ArrowLeft, ArrowUpRight, ArrowDownLeft, Activity } from "lucide-react";
 import { seed, apply } from "../projects/domain.js";
@@ -9,10 +10,11 @@ const config = [
   Activity,
   "#ffac85",
 ];
-const money = (n) =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
-    n / 100,
-  );
+const formatAmount = (n, lang) =>
+  new Intl.NumberFormat(lang === "es" ? "es-EC" : "en-US", {
+    style: "currency",
+    currency: "USD",
+  }).format(n / 100);
 const sum = (rows) => rows.reduce((t, b) => t + b.amount, 0);
 const sample = "4101,3250\n4102,7500\n4104,1000";
 function Art({ i }) {
@@ -87,37 +89,41 @@ function Art({ i }) {
   );
 }
 function Summary({ i, title, value, caption }) {
+  const { t, lang } = useLocale();
+  const money = (n) => formatAmount(n, lang);
   return (
     <div className="hero">
       <Art i={i} />
-      <small>{title}</small>
+      <small>{t(title)}</small>
       <strong>{value}</strong>
-      {caption}
+      {t(caption)}
     </div>
   );
 }
-function Incidents({ s, send }) {
+function Incidents({ s, send, act }) {
+  const { t, lang } = useLocale();
+  const money = (n) => formatAmount(n, lang);
   return (
     <>
       <form className="bar" onSubmit={send("alert")}>
-        <select name="level" aria-label="Priority">
+        <select name="level" aria-label={t("Priority")}>
           <option>P1</option>
           <option>P2</option>
           <option>P3</option>
         </select>
         <input
           name="label"
-          aria-label="Incident"
-          placeholder="Describe the failure"
+          aria-label={t("Incident")}
+          placeholder={t("Describe the failure")}
           required
           maxLength="70"
         />
-        <button>Log incident</button>
+        <button>{t("Log incident")}</button>
       </form>
       <div className="board">
         {["Reported", "Investigating", "Resolved"].map((title, stage) => (
           <div key={title}>
-            <h3>{title}</h3>
+            <h3>{t(title)}</h3>
             {s.issues
               .filter((x) => x.stage === stage)
               .sort((a, b) => a.level.localeCompare(b.level))
@@ -126,36 +132,79 @@ function Incidents({ s, send }) {
                   <small>
                     {x.level} / INC-00{x.id}
                   </small>
-                  <h3>{x.label}</h3>
+                  <h3>{t(x.label)}</h3>
                   {x.history.map((v, j) => (
                     <p key={j}>
-                      {j + 1} · {v}
+                      {j + 1} · {t(v)}
                     </p>
                   ))}
+                  {stage === 2 ? (
+                    <button onClick={() => act({ type: "reopen", id: x.id })}>
+                      {t("Reopen")}
+                    </button>
+                  ) : (
+                    <select
+                      className="team"
+                      aria-label={t("Assign team")}
+                      value={x.team || ""}
+                      onChange={(e) =>
+                        act({ type: "assign", id: x.id, team: e.target.value })
+                      }
+                    >
+                      <option disabled value="">
+                        {t("Assign team")}
+                      </option>
+                      {["Support", "Engineering", "Operations"].map((team) => (
+                        <option key={team} value={team}>
+                          {t(team)}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                   {stage < 2 && (
                     <form onSubmit={send("advance", { id: x.id, stage })}>
                       <input
                         name="label"
-                        aria-label="Incident note"
-                        placeholder={
-                          stage ? "Resolution note" : "First finding"
-                        }
+                        aria-label={t("Incident note")}
+                        placeholder={t(
+                          stage ? "Resolution note" : "First finding",
+                        )}
                         required
                         maxLength="70"
                       />
-                      <button>{stage ? "Resolve" : "Investigate"}</button>
+                      <button>{t(stage ? "Resolve" : "Investigate")}</button>
                     </form>
                   )}
                 </article>
               ))}
-            {!s.issues.some((x) => x.stage === stage) && <p>No incidents</p>}
+            {!s.issues.some((x) => x.stage === stage) && (
+              <p>{t("No incidents")}</p>
+            )}
           </div>
         ))}
       </div>
     </>
   );
 }
+function exportCsv(rows) {
+  const cell = (x) => {
+    let v = String(x);
+    if (typeof x === "string" && /^\s*[=+@-]/.test(v)) v = "'" + v;
+    return '"' + v.replaceAll('"', '""') + '"';
+  };
+  const blob = new Blob(
+    ["\ufeff" + rows.map((row) => row.map(cell).join(",")).join("\r\n")],
+    { type: "text/csv;charset=utf-8" },
+  );
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = config[0] + ".csv";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
 function Workspace({ i, school, setSchool, offline }) {
+  const { t, lang } = useLocale();
+  const money = (n) => formatAmount(n, lang);
   const [s, set] = useState(null),
     [busy, lock] = useState(false),
     [msg, note] = useState("");
@@ -215,11 +264,12 @@ function Workspace({ i, school, setSchool, offline }) {
   return (
     <div style={{ "--accent": color }}>
       <header>
-        <a href="https://github.com/fernando-bravox">
-          <ArrowLeft /> All projects
+        <Languages />
+        <a href="https://fernando-bravox.github.io/fernando-bravox/">
+          <ArrowLeft /> {t("All projects")}
         </a>
         <select
-          aria-label="Demo school"
+          aria-label={t("Demo school")}
           disabled={busy}
           value={school}
           onChange={(e) => setSchool(e.target.value)}
@@ -233,12 +283,34 @@ function Workspace({ i, school, setSchool, offline }) {
           <Icon />
           {name}
         </h2>
-        <small>{title.toUpperCase()}</small>
+        <small>{t(title).toUpperCase()}</small>
+        {s && (
+          <button
+            className="secondary"
+            onClick={() => {
+              const rows = [
+                ["ID", "Incident", "Priority", "Status", "Team", "History"],
+                ...s.issues.map((x) => [
+                  x.id,
+                  t(x.label),
+                  x.level,
+                  t(["Reported", "Investigating", "Resolved"][x.stage]),
+                  t(x.team || ""),
+                  x.history.map(t).join(" / "),
+                ]),
+              ];
+              rows[0] = rows[0].map(t);
+              exportCsv(rows);
+            }}
+          >
+            {t("Export CSV")}
+          </button>
+        )}
       </div>
       <div role="status">
-        {busy ? "Syncing…" : msg || "Sandbox · fictional data"}
+        {t(busy ? "Syncing…" : msg || "Sandbox · fictional data")}
         {msg && msg !== "Saved successfully" && (
-          <button onClick={() => act()}>Refresh</button>
+          <button onClick={() => act()}>{t("Refresh")}</button>
         )}
       </div>
       <fieldset disabled={busy}>
@@ -247,7 +319,16 @@ function Workspace({ i, school, setSchool, offline }) {
     </div>
   );
 }
-export default function Page({ offline = false }) {
+export default function Page(props) {
+  return (
+    <LanguageProvider>
+      <Screen {...props} />
+    </LanguageProvider>
+  );
+}
+function Screen({ offline = false }) {
+  const { t, lang } = useLocale();
+  const money = (n) => formatAmount(n, lang);
   const [school, setSchool] = useState("oak");
   return (
     <main>
@@ -258,7 +339,9 @@ export default function Page({ offline = false }) {
         offline={offline}
       />
       <footer>
-        {offline ? "Offline demo · browser storage" : "API demo · PostgreSQL"}
+        {t(
+          offline ? "Offline demo · browser storage" : "API demo · PostgreSQL",
+        )}
       </footer>
     </main>
   );
