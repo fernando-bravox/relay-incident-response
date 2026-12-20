@@ -8,6 +8,16 @@ Create and revise incoming incidents, set priorities and remove mistaken reports
 
 ![Relay application](preview.jpg)
 
+## Workspace navigation
+
+**Overview** · Incidents · Open cases · On-call shifts · Follow-ups · Priority report
+
+**Resumen** · Incidentes · Casos abiertos · Guardias · Seguimiento · Prioridades
+
+Open a report row to schedule a follow-up. Search and filter the report before exporting CSV. The calendar and on-call shifts records are saved with the active account and workspace. Guest changes last only for the current visit.
+
+Entra desde el portafolio o usa el servidor SQLite para ver las seis secciones. El archivo HTML sin sesión mantiene la vista principal.
+
 ## Run Relay with accounts and SQLite
 
 [Download this repository as a ZIP](https://github.com/fernando-bravox/relay-incident-response/archive/refs/heads/main.zip). Extract it, open a terminal at the repository root and use Node.js 24. This edition uses built-in Node modules and the bundled browser client.

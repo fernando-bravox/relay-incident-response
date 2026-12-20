@@ -3,7 +3,8 @@
   "port": 4106,
   "keys": [
     "relay-incident-response-oak",
-    "relay-incident-response-bay"
+    "relay-incident-response-bay",
+    "sections"
   ],
   "cover": "../preview.jpg",
   "app": "../index.html"
