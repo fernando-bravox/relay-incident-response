@@ -1,0 +1,10 @@
+{
+  "id": "relay",
+  "port": 4106,
+  "keys": [
+    "relay-incident-response-oak",
+    "relay-incident-response-bay"
+  ],
+  "cover": "../preview.jpg",
+  "app": "../index.html"
+}
