@@ -42,3 +42,22 @@ test("Additional workflow and state changes", () => {
     1,
   );
 });
+
+test("incident lifecycle and stale writes", () => {
+  let s = seed("oak");
+  const data = { level: "P2" };
+  function send(type, label, id) {
+    s = apply(s, { type, label, id, ...data, version: s.version });
+  }
+  send("alert", "One");
+  const rows = () => s.issues;
+  const id = rows().find((x) => x.label === "One").id;
+  send("update", "Two", id);
+  assert.ok(rows().some((x) => x.id === id && x.label === "Two"));
+  assert.throws(() => send("update", "  ", id));
+  assert.throws(() => apply(s, { type: "delete", id, version: 0 }));
+  send("delete", "", id);
+  assert.ok(!rows().some((x) => x.id === id));
+  send("alert", "Next");
+  assert.throws(() => send("delete", "", id));
+});

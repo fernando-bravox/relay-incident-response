@@ -1,191 +1,8 @@
 "use client";
-import { LanguageProvider, Languages, useLocale } from "./locale.jsx";
 import React, { useState, useEffect } from "react";
-import { ArrowLeft, ArrowUpRight, ArrowDownLeft, Activity } from "lucide-react";
+import { LanguageProvider, Languages, useLocale } from "./locale.jsx";
 import { seed, apply } from "../projects/domain.js";
-const config = [
-  "Relay",
-  "Incident response",
-  "Prioritize service failures and record the path to recovery.",
-  Activity,
-  "#ffac85",
-];
-const formatAmount = (n, lang) =>
-  new Intl.NumberFormat(lang === "es" ? "es-EC" : "en-US", {
-    style: "currency",
-    currency: "USD",
-  }).format(n / 100);
-const sum = (rows) => rows.reduce((t, b) => t + b.amount, 0);
-const sample = "4101,3250\n4102,7500\n4104,1000";
-function Art({ i }) {
-  return (
-    <svg className="art" viewBox="0 0 300 220" aria-hidden="true">
-      {Array.from({ length: 24 }, (_, j) => {
-        const t = j * 4;
-        return (
-          <g
-            key={j}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            transform="translate(150 110)"
-          >
-            {i === 0 ? (
-              <ellipse
-                rx="103"
-                ry="47"
-                transform={"rotate(" + j * 7.5 + ") translate(25 0)"}
-              />
-            ) : i === 1 ? (
-              <rect
-                x="-70"
-                y="-65"
-                width="140"
-                height="130"
-                rx="12"
-                transform={
-                  "translate(" +
-                  (j * 3 - 34) +
-                  " " +
-                  (36 - j * 3) +
-                  ") rotate(" +
-                  (j * 2 - 24) +
-                  ")"
-                }
-              />
-            ) : i === 2 ? (
-              <ellipse
-                rx={100 - t * 0.65}
-                ry="80"
-                transform={"rotate(" + t + ") translate(0 " + (j - 11) + ")"}
-              />
-            ) : i === 3 ? (
-              <path
-                d={
-                  "M-145 " +
-                  (t - 60) +
-                  " Q-70 -90 -42 " +
-                  (t - 30) +
-                  " T20 " +
-                  (45 - t * 1.6) +
-                  " T80 " +
-                  (65 - t) +
-                  " L145 " +
-                  (t - 50)
-                }
-              />
-            ) : (
-              <polygon
-                points="-95,-40 0,-88 95,-40 95,40 0,88 -95,40"
-                transform={
-                  "scale(" + (1 - j * 0.034) + ") rotate(" + j * 3 + ")"
-                }
-              />
-            )}
-          </g>
-        );
-      })}
-    </svg>
-  );
-}
-function Summary({ i, title, value, caption }) {
-  const { t, lang } = useLocale();
-  const money = (n) => formatAmount(n, lang);
-  return (
-    <div className="hero">
-      <Art i={i} />
-      <small>{t(title)}</small>
-      <strong>{value}</strong>
-      {t(caption)}
-    </div>
-  );
-}
-function Incidents({ s, send, act }) {
-  const { t, lang } = useLocale();
-  const money = (n) => formatAmount(n, lang);
-  return (
-    <>
-      <form className="bar" onSubmit={send("alert")}>
-        <select name="level" aria-label={t("Priority")}>
-          <option>P1</option>
-          <option>P2</option>
-          <option>P3</option>
-        </select>
-        <input
-          name="label"
-          aria-label={t("Incident")}
-          placeholder={t("Describe the failure")}
-          required
-          maxLength="70"
-        />
-        <button>{t("Log incident")}</button>
-      </form>
-      <div className="board">
-        {["Reported", "Investigating", "Resolved"].map((title, stage) => (
-          <div key={title}>
-            <h3>{t(title)}</h3>
-            {s.issues
-              .filter((x) => x.stage === stage)
-              .sort((a, b) => a.level.localeCompare(b.level))
-              .map((x) => (
-                <article key={x.id}>
-                  <small>
-                    {x.level} / INC-00{x.id}
-                  </small>
-                  <h3>{t(x.label)}</h3>
-                  {x.history.map((v, j) => (
-                    <p key={j}>
-                      {j + 1} · {t(v)}
-                    </p>
-                  ))}
-                  {stage === 2 ? (
-                    <button onClick={() => act({ type: "reopen", id: x.id })}>
-                      {t("Reopen")}
-                    </button>
-                  ) : (
-                    <select
-                      className="team"
-                      aria-label={t("Assign team")}
-                      value={x.team || ""}
-                      onChange={(e) =>
-                        act({ type: "assign", id: x.id, team: e.target.value })
-                      }
-                    >
-                      <option disabled value="">
-                        {t("Assign team")}
-                      </option>
-                      {["Support", "Engineering", "Operations"].map((team) => (
-                        <option key={team} value={team}>
-                          {t(team)}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                  {stage < 2 && (
-                    <form onSubmit={send("advance", { id: x.id, stage })}>
-                      <input
-                        name="label"
-                        aria-label={t("Incident note")}
-                        placeholder={t(
-                          stage ? "Resolution note" : "First finding",
-                        )}
-                        required
-                        maxLength="70"
-                      />
-                      <button>{t(stage ? "Resolve" : "Investigate")}</button>
-                    </form>
-                  )}
-                </article>
-              ))}
-            {!s.issues.some((x) => x.stage === stage) && (
-              <p>{t("No incidents")}</p>
-            )}
-          </div>
-        ))}
-      </div>
-    </>
-  );
-}
+import { Activity as Logo } from "lucide-react";
 function exportCsv(rows) {
   const cell = (x) => {
     let v = String(x);
@@ -198,13 +15,12 @@ function exportCsv(rows) {
   );
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = config[0] + ".csv";
+  a.download = "relay" + ".csv";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 function Workspace({ i, school, setSchool, offline }) {
   const { t, lang } = useLocale();
-  const money = (n) => formatAmount(n, lang);
   const [s, set] = useState(null),
     [busy, lock] = useState(false),
     [msg, note] = useState("");
@@ -220,7 +36,7 @@ function Workspace({ i, school, setSchool, offline }) {
         result = command ? apply(current, command) : current;
         localStorage.setItem(key, JSON.stringify(result));
       } else {
-        const res = await fetch("/api/demo", {
+        const res = await fetch("/api/workspace", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ school, action: command }),
@@ -241,82 +57,280 @@ function Workspace({ i, school, setSchool, offline }) {
   useEffect(() => {
     act();
   }, []);
-  function send(type, extra = {}) {
-    return async (event) => {
-      event.preventDefault();
-      const form = event.currentTarget,
-        data = new FormData(form);
-      const ok = await act({
-        type,
-        ...extra,
-        label: data.get("label"),
-        amount: Math.round(Number(data.get("amount")) * 100),
-        credit: data.get("direction") === "Add credit",
-        level: data.get("level"),
-        text: data.get("text"),
-        checks: [0, 1, 2].map((j) => data.has("check" + j)),
-      });
-      if (ok && type !== "match") form.reset();
-    };
+
+  const L = (en, es) => (lang === "es" ? es : en);
+  const money = (n) =>
+    new Intl.NumberFormat(lang === "es" ? "es-EC" : "en-US", {
+      style: "currency",
+      currency: "USD",
+    }).format(n / 100);
+  const [editing, edit] = useState(null),
+    [query, search] = useState(""),
+    [tab, select] = useState("all");
+  const contains = (v) => v.toLowerCase().includes(query.toLowerCase().trim());
+  async function remove(row) {
+    if (
+      confirm(L("Delete this record?", "¿Eliminar este registro?")) &&
+      (await act({ type: "delete", id: row.id }))
+    )
+      edit(null);
   }
-  const [name, title, desc, Icon, color] = config,
-    View = Incidents;
-  return (
-    <div style={{ "--accent": color }}>
-      <header>
-        <Languages />
-        <a href="https://fernando-bravox.github.io/fernando-bravox/">
-          <ArrowLeft /> {t("All projects")}
-        </a>
-        <select
-          aria-label={t("Demo school")}
-          disabled={busy}
-          value={school}
-          onChange={(e) => setSchool(e.target.value)}
-        >
-          <option value="oak">Oak Academy</option>
-          <option value="bay">Bay School</option>
-        </select>
-      </header>
-      <div className="heading">
-        <h2>
-          <Icon />
-          {name}
-        </h2>
-        <small>{t(title).toUpperCase()}</small>
-        {s && (
-          <button
-            className="secondary"
-            onClick={() => {
-              const rows = [
-                ["ID", "Incident", "Priority", "Status", "Team", "History"],
-                ...s.issues.map((x) => [
-                  x.id,
-                  t(x.label),
-                  x.level,
-                  t(["Reported", "Investigating", "Resolved"][x.stage]),
-                  t(x.team || ""),
-                  x.history.map(t).join(" / "),
-                ]),
-              ];
-              rows[0] = rows[0].map(t);
-              exportCsv(rows);
-            }}
-          >
-            {t("Export CSV")}
+  function tools(row, canDelete = true) {
+    return (
+      <div className="tools">
+        <button className="lite edit" onClick={() => edit(row)}>
+          {L("Edit", "Editar")}
+        </button>
+        {canDelete && (
+          <button className="danger" onClick={() => remove(row)}>
+            {L("Delete", "Eliminar")}
           </button>
         )}
       </div>
-      <div role="status">
-        {t(busy ? "Syncing…" : msg || "Sandbox · fictional data")}
-        {msg && msg !== "Saved successfully" && (
-          <button onClick={() => act()}>{t("Refresh")}</button>
-        )}
-      </div>
-      <fieldset disabled={busy}>
-        {s && <View s={s} send={send} act={act} />}
-      </fieldset>
+    );
+  }
+  function submit(type, extra = {}, after = () => {}) {
+    return async (e) => {
+      e.preventDefault();
+      const f = e.currentTarget,
+        v = Object.fromEntries(new FormData(f));
+      if (v.amount) v.amount = Math.round(Number(v.amount) * 100);
+      if (await act({ ...v, ...extra, type })) {
+        f.reset();
+        after();
+      }
+    };
+  }
+  const entry = (
+    <input
+      aria-label={L("Description", "Descripción")}
+      name="label"
+      required
+      maxLength={70}
+      pattern=".*\S.*"
+      defaultValue={editing?.label}
+      placeholder={L("Incident title", "Título del incidente")}
+    />
+  );
+  const amount = (
+    <input
+      name="amount"
+      aria-label={L("Amount in USD", "Monto en USD")}
+      type="number"
+      required
+      min="0.01"
+      max="10000"
+      step=".01"
+      placeholder="USD 0.00"
+      defaultValue={editing?.amount / 100 || ""}
+    />
+  );
+  const cancel = editing && (
+    <button type="button" className="lite" onClick={() => edit(null)}>
+      {L("Cancel", "Cancelar")}
+    </button>
+  );
+  const editor = submit(editing ? "update" : "alert", { id: editing?.id }, () =>
+    edit(null),
+  );
+  const find = (
+    <input
+      type="search"
+      aria-label={L("Search", "Buscar")}
+      value={query}
+      placeholder={L("Search…", "Buscar…")}
+      onChange={(e) => search(e.target.value)}
+    />
+  );
+  const empty = <p>{L("No records found", "Sin registros")}</p>;
+  const brand = (
+    <b className="brand">
+      <Logo />
+      Relay
+    </b>
+  );
+  const nav = (
+    <header>
+      {brand}
+      <a href="https://fernando-bravox.github.io/fernando-bravox/">
+        {L("Portfolio", "Portafolio")} ↗
+      </a>
+      <Languages />
+      <select
+        aria-label={L("Workspace", "Espacio")}
+        value={school}
+        disabled={busy}
+        onChange={(e) => setSchool(e.target.value)}
+      >
+        <option value="oak">Core API</option>
+        <option value="bay">Checkout</option>
+      </select>
+    </header>
+  );
+  const status = (
+    <div role="status">
+      {t(busy ? "Syncing…" : msg)}
+      {msg && msg !== "Saved successfully" && (
+        <button onClick={() => act()}>{t("Refresh")}</button>
+      )}
     </div>
+  );
+  if (!s)
+    return (
+      <>
+        {nav}
+        {status}
+      </>
+    );
+  const csv = (rows) => (
+    <button className="lite" onClick={() => exportCsv(rows)}>
+      {t("Export CSV")} ↓
+    </button>
+  );
+  const footer = (
+    <footer>
+      {L("Sample records", "Datos de ejemplo")} ·{" "}
+      {offline
+        ? L("Saved on this device", "Guardado en este dispositivo")
+        : "PostgreSQL"}
+    </footer>
+  );
+  const issues = s.issues.filter(
+    (x) =>
+      (tab === "all" || tab === x.level) &&
+      contains(t(x.label) + " " + x.id + " " + t(x.team || "")),
+  );
+  const stages = ["Reported", "Investigating", "Resolved"];
+  return (
+    <>
+      {nav}
+      {status}
+      <fieldset disabled={busy}>
+        <div className="bar">
+          <h1>{L("Incident queue", "Incidentes")}</h1>
+          {find}
+          <select
+            aria-label={t("Priority")}
+            value={tab}
+            onChange={(e) => select(e.target.value)}
+          >
+            <option value="all">{L("All priorities", "Toda prioridad")}</option>
+            {["P1", "P2", "P3"].map((v) => (
+              <option key={v}>{v}</option>
+            ))}
+          </select>
+          {csv([
+            [
+              "ID",
+              t("Incident"),
+              t("Priority"),
+              t("Status"),
+              t("Team"),
+              t("History"),
+            ],
+            ...issues.map((x) => [
+              x.id,
+              x.label,
+              x.level,
+              t(stages[x.stage]),
+              t(x.team || ""),
+              x.history.map(t).join(" / "),
+            ]),
+          ])}
+        </div>
+        <form className="bar editor" onSubmit={editor} key={editing?.id || 0}>
+          {entry}
+          <select
+            name="level"
+            defaultValue={editing?.level || "P2"}
+            aria-label={t("Priority")}
+          >
+            <option>P1</option>
+            <option>P2</option>
+            <option>P3</option>
+          </select>
+          <button>
+            {editing ? L("Save", "Guardar") : "+ " + t("Log incident")}
+          </button>
+          {cancel}
+        </form>
+        <div className="grid">
+          {stages.map((stage, i) => (
+            <section key={i}>
+              <h2>
+                {t(stage)} · {issues.filter((x) => x.stage === i).length}
+              </h2>
+              {!issues.some((x) => x.stage === i) && <p>{t("No incidents")}</p>}
+              {issues
+                .filter((x) => x.stage === i)
+                .map((x) => (
+                  <article key={x.id}>
+                    <div className="bar">
+                      <em className={x.level}>{x.level}</em>
+                      <small>INC-{String(x.id).padStart(4, "0")}</small>
+                    </div>
+                    <h3>{t(x.label)}</h3>
+                    <ol>
+                      {x.history.map((h, j) => (
+                        <li key={j}>{t(h)}</li>
+                      ))}
+                    </ol>
+                    {i < 2 ? (
+                      <>
+                        <select
+                          aria-label={t("Assign team")}
+                          value={x.team || ""}
+                          onChange={(e) =>
+                            act({
+                              type: "assign",
+                              team: e.target.value,
+                              id: x.id,
+                            })
+                          }
+                        >
+                          <option disabled value="">
+                            {t("Assign team")}
+                          </option>
+                          {["Support", "Engineering", "Operations"].map((y) => (
+                            <option key={y} value={y}>
+                              {t(y)}
+                            </option>
+                          ))}
+                        </select>
+                        <form
+                          className="editor"
+                          onSubmit={submit(
+                            "advance",
+                            { id: x.id, stage: i },
+                            () => edit(null),
+                          )}
+                        >
+                          <input
+                            required
+                            name="label"
+                            maxLength="70"
+                            aria-label={t("Incident note")}
+                            placeholder={t(
+                              i ? "Resolution note" : "First finding",
+                            )}
+                          />
+                          <button>{t(i ? "Resolve" : "Investigate")}</button>
+                        </form>
+                        {!i && tools(x)}
+                      </>
+                    ) : (
+                      <button onClick={() => act({ type: "reopen", id: x.id })}>
+                        {t("Reopen")}
+                      </button>
+                    )}
+                  </article>
+                ))}
+            </section>
+          ))}
+        </div>
+      </fieldset>
+      {footer}
+    </>
   );
 }
 export default function Page(props) {
@@ -328,7 +342,6 @@ export default function Page(props) {
 }
 function Screen({ offline = false }) {
   const { t, lang } = useLocale();
-  const money = (n) => formatAmount(n, lang);
   const [school, setSchool] = useState("oak");
   return (
     <main>
@@ -338,11 +351,6 @@ function Screen({ offline = false }) {
         setSchool={setSchool}
         offline={offline}
       />
-      <footer>
-        {t(
-          offline ? "Offline demo · browser storage" : "API demo · PostgreSQL",
-        )}
-      </footer>
     </main>
   );
 }
